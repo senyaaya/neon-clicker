@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON CLICKER</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:#fff;
+ font-family:Arial,sans-serif;
+ background:radial-gradient(circle at 50% 35%,#24205c,#0b0b20 65%);
+}
+header{
+ padding:22px 7%;display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid #ffffff18;
+}
+.logo{font-size:25px;font-weight:900;color:#a78bfa;letter-spacing:2px}
+.level{color:#c4b5fd;font-weight:bold}
+main{
+ width:min(1100px,94%);margin:35px auto;
+ display:grid;grid-template-columns:1.1fr .9fr;gap:25px;
+}
+.panel{
+ background:#ffffff0b;border:1px solid #ffffff18;
+ border-radius:22px;padding:25px;backdrop-filter:blur(12px);
+ box-shadow:0 12px 45px #0005;
+}
+.balance{text-align:center}
+.balance small{color:#aaa}
+.money{font-size:clamp(35px,6vw,58px);font-weight:900;
+ color:#a78bfa;margin:12px 0;text-shadow:0 0 25px #8b5cf6}
+.core{
+ width:210px;height:210px;margin:28px auto;
+ border-radius:50%;border:3px solid #c4b5fd;
+ background:radial-gradient(circle,#d8b4fe 0%,#8b5cf6 25%,#32146c 65%,#110b2d);
+ box-shadow:0 0 25px #8b5cf6,0 0 75px #6d28d9;
+ cursor:pointer;display:flex;align-items:center;justify-content:center;
+ font-size:75px;user-select:none;transition:.12s;
+}
+.core:hover{transform:scale(1.045);box-shadow:0 0 40px #a78bfa,0 0 100px #7c3aed}
+.core:active{transform:scale(.94)}
+.stats{display:flex;justify-content:center;gap:25px;color:#c4b5fd;flex-wrap:wrap}
+.stats strong{color:white}
+h2{margin:0 0 20px;font-size:21px}
+.upgrade{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;background:#ffffff0b;border:1px solid #ffffff12;
+ border-radius:15px;padding:15px;margin:12px 0;
+}
+.upgrade h3{margin:0 0 6px;font-size:15px}
+.upgrade p{margin:0;color:#aaa;font-size:12px}
+button{
+ border:0;border-radius:11px;padding:12px 15px;
+ background:linear-gradient(135deg,#a78bfa,#7c3aed);
+ color:white;font-weight:bold;cursor:pointer;white-space:nowrap;
+}
+button:hover{filter:brightness(1.15)}
+button:disabled{background:#39334e;color:#888;cursor:not-allowed}
+.progress{height:9px;background:#ffffff18;border-radius:20px;overflow:hidden;margin-top:12px}
+.progress div{height:100%;width:0;background:#a78bfa;transition:width .2s}
+.achievement{padding:12px;border-radius:12px;background:#ffffff0b;margin:9px 0;color:#aaa}
+.achievement.done{border:1px solid #a78bfa;color:#e9d5ff}
+.bottom{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:25px}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+#toast{
+ position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
+ background:#8b5cf6;padding:13px 22px;border-radius:12px;
+ opacity:0;pointer-events:none;transition:.2s
+}
+#toast.show{opacity:1}
+@media(max-width:750px){
+ main{grid-template-columns:1fr;margin:18px auto}
+ .bottom{grid-template-columns:1fr}
+ header{padding:18px 5%}
+ .core{width:180px;height:180px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">⚡ NEON CLICKER</div>
+ <div class="level">УРОВЕНЬ <span id="level">1</span></div>
+</header>
+
+<main>
+ <section class="panel balance">
+  <small>ТВОЯ ЭНЕРГИЯ</small>
+  <div class="money" id="money">0</div>
+  <div class="core" id="core">⚡</div>
+  <div class="stats">
+   <span>За клик: <strong id="power">1</strong></span>
+   <span>В секунду: <strong id="auto">0</strong></span>
+  </div>
+  <div class="progress"><div id="xpbar"></div></div>
+  <small id="xptext">До следующего уровня: 100 энергии</small>
+ </section>
+
+ <section class="panel">
+  <h2>🛠️ Улучшения</h2>
+  <div class="upgrade">
+   <div><h3>💥 Сильный импульс</h3><p>Увеличивает энергию за клик</p><p>Цена: <b id="powerCost">25</b></p></div>
+   <button id="buyPower">Купить</button>
+  </div>
+  <div class="upgrade">
+   <div><h3>🤖 Автогенератор</h3><p>Создаёт энергию каждую секунду</p><p>Цена: <b id="autoCost">75</b></p></div>
+   <button id="buyAuto">Купить</button>
+  </div>
+  <div class="upgrade">
+   <div><h3>🔮 Множитель</h3><p>Увеличивает силу всех кликов</p><p>Цена: <b id="multiCost">300</b></p></div>
+   <button id="buyMulti">Купить</button>
+  </div>
+ </section>
+
+ <section class="panel bottom">
+  <div>
+   <h2>🏆 Достижения</h2>
+   <div class="achievement" id="ach1">🔹 Первый импульс — заработать 100 энергии</div>
+   <div class="achievement" id="ach2">🔹 Энергетик — заработать 1 000 энергии</div>
+   <div class="achievement" id="ach3">🔹 Магнат — заработать 10 000 энергии</div>
+  </div>
+  <div>
+   <h2>📊 Статистика</h2>
+   <div class="achievement">Всего заработано: <b id="total">0</b></div>
+   <div class="achievement">Всего кликов: <b id="clicks">0</b></div>
+   <div class="achievement">Улучшений куплено: <b id="upgrades">0</b></div>
+   <button id="save" style="margin-top:12px">Сохранить игру</button>
+  </div>
+ </section>
+</main>
+
+<footer>NEON CLICKER · ТВОЯ ЭНЕРГИЯ — ТВОЯ СИЛА</footer>
+<div id="toast"></div>
+
+<script>
+const defaults={
+ money:0,total:0,clicks:0,power:1,auto:0,
+ powerCost:25,autoCost:75,multiCost:300,
+ multiplier:1,level:1,upgrades:0,earned:0
+};
+let game={...defaults};
+try{
+ const saved=JSON.parse(localStorage.getItem("neonClickerSave"));
+ if(saved) game={...defaults,...saved};
+}catch(e){}
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.floor(n).toLocaleString("ru-RU");
+function toast(text){
+ $("toast").textContent=text;
+ $("toast").classList.add("show");
+ setTimeout(()=>$("toast").classList.remove("show"),1700);
+}
+function gain(amount){
+ game.money+=amount;
+ game.total+=amount;
+ game.earned+=amount;
+ checkLevel();
+ render();
+}
+function clickCore(){
+ game.clicks++;
+ gain(game.power*game.multiplier);
+}
+function buy(type){
+ const cost=game[type+"Cost"];
+ if(game.money<cost){toast("Недостаточно энергии!");return}
+ game.money-=cost;
+ game.upgrades++;
+ if(type==="power"){
+  game.power+=1;
+  game.powerCost=Math.ceil(game.powerCost*1.65);
+ }else if(type==="auto"){
+  game.auto+=1;
+  game.autoCost=Math.ceil(game.autoCost*1.75);
+ }else{
+  game.multiplier+=0.5;
+  game.multiCost=Math.ceil(game.multiCost*2.1);
+ }
+ toast("Улучшение приобретено!");
+ render();
+}
+function checkLevel(){
+ const next=game.level*100;
+ while(game.total>=next){
+  game.level++;
+  toast("Новый уровень: "+game.level+"!");
+ }
+}
+function render(){
+ $("money").textContent=fmt(game.money);
+ $("power").textContent=fmt(game.power*game.multiplier);
+ $("auto").textContent=fmt(game.auto);
+ $("level").textContent=game.level;
+ $("total").textContent=fmt(game.total);
+ $("clicks").textContent=fmt(game.clicks);
+ $("upgrades").textContent=fmt(game.upgrades);
+ $("powerCost").textContent=fmt(game.powerCost);
+ $("autoCost").textContent=fmt(game.autoCost);
+ $("multiCost").textContent=fmt(game.multiCost);
+ $("buyPower").disabled=game.money<game.powerCost;
+ $("buyAuto").disabled=game.money<game.autoCost;
+ $("buyMulti").disabled=game.money<game.multiCost;
+ const xp=game.total%100;
+ $("xpbar").style.width=(xp)+"%";
+ $("xptext").textContent="До следующего уровня: "+fmt(100-xp)+" энергии";
+ [[100,"ach1"],[1000,"ach2"],[10000,"ach3"]].forEach(([v,id])=>{
+  $(id).classList.toggle("done",game.total>=v);
+ });
+}
+$("core").addEventListener("click",clickCore);
+$("buyPower").addEventListener("click",()=>buy("power"));
+$("buyAuto").addEventListener("click",()=>buy("auto"));
+$("buyMulti").addEventListener("click",()=>buy("multi"));
+$("save").addEventListener("click",()=>{
+ localStorage.setItem("neonClickerSave",JSON.stringify(game));
+ toast("Игра сохранена!");
+});
+setInterval(()=>{
+ if(game.auto>0)gain(game.auto);
+},1000);
+setInterval(()=>{
+ localStorage.setItem("neonClickerSave",JSON.stringify(game));
+},5000);
+render();
+</script>
+</body>
+</html>
